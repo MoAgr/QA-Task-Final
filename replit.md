@@ -4,6 +4,16 @@
 
 Web3Social is a comprehensive decentralized social media platform built with React and Express, featuring real Web3 integration through MetaMask. The application is specifically designed for thorough QA testing with comprehensive functionality including user authentication, social media features, and blockchain integration.
 
+## Recent Changes
+
+### January 16, 2025
+- Fixed Express import error in server/routes.ts that was causing application crashes
+- Added backend API endpoint `/api/eth-price` to handle ETH price fetching and resolve CORS issues
+- Updated frontend Web3 hook to use backend API instead of direct external API calls
+- Improved MetaMask connection handling using proper ethereum.request() method
+- Created comprehensive README.md with detailed QA testing instructions and guidelines
+- Database schema properly migrated and application is fully functional
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.

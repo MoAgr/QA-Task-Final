@@ -322,6 +322,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ETH Price API endpoint
+  app.get("/api/eth-price", async (req, res) => {
+    try {
+      const response = await fetch(
+        "https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd",
+        {
+          method: 'GET',
+          headers: {
+            'Accept': 'application/json',
+            'User-Agent': 'Web3Social/1.0'
+          },
+        }
+      );
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      const data = await response.json();
+      res.json({ price: data.ethereum?.usd || 0 });
+    } catch (error) {
+      console.error("Failed to fetch ETH price:", error);
+      res.json({ price: 0 });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

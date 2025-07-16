@@ -35,10 +35,10 @@ export function useWeb3() {
     setState(prev => ({ ...prev, isConnecting: true, error: null }));
 
     try {
-      const provider = new ethers.BrowserProvider(window.ethereum);
-      const accounts = await provider.send("eth_requestAccounts", []);
+      const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
       
       if (accounts.length > 0) {
+        const provider = new ethers.BrowserProvider(window.ethereum);
         const account = accounts[0];
         const balance = await provider.getBalance(account);
         const balanceInEth = ethers.formatEther(balance);
@@ -74,13 +74,17 @@ export function useWeb3() {
 
   const getETHPrice = async (): Promise<number> => {
     try {
-      const response = await fetch(
-        "https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd"
-      );
+      const response = await fetch("/api/eth-price");
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
       const data = await response.json();
-      return data.ethereum.usd;
+      return data.price || 0;
     } catch (error) {
       console.error("Failed to fetch ETH price:", error);
+      // Return a fallback price of 0 if API fails
       return 0;
     }
   };
@@ -90,7 +94,7 @@ export function useWeb3() {
       if (window.ethereum) {
         try {
           const provider = new ethers.BrowserProvider(window.ethereum);
-          const accounts = await provider.send("eth_accounts", []);
+          const accounts = await window.ethereum.request({ method: 'eth_accounts' });
           
           if (accounts.length > 0) {
             const account = accounts[0];

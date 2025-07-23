@@ -8,19 +8,20 @@ Web3Social is a comprehensive decentralized social media platform built with Rea
 
 ### Core Social Media Features
 - **User Authentication**: Secure login/logout with Replit Auth
-- **Post Management**: Create, edit, delete posts with image uploads
-- **Social Interactions**: Like/unlike posts, follow/unfollow users
-- **Comments System**: Add and delete comments on posts
-- **User Profiles**: Customizable profiles with bio and profile images
+- **Post Management**: Create, edit, delete posts with image uploads (wallet-gated)
+- **Social Interactions**: Like/unlike posts and comments system
+- **User Profiles**: Customizable profiles with bio and profile images  
 - **Search Functionality**: Search for users and posts in real-time
-- **Real-time Feed**: Dynamic post feed with pagination
+- **Real-time Feed**: Dynamic post feed showing all posts to all users
 
 ### Web3 Integration
 - **MetaMask Connection**: Real wallet connection (not mock)
+- **Wallet-Gated Posting**: Users must connect MetaMask wallet to create posts
 - **Live ETH Balance**: Display current ETH balance in both ETH and USD
 - **Network Detection**: Automatic network detection and switching
 - **Transaction Handling**: Proper error handling for blockchain operations
 - **Address Validation**: Wallet address validation and formatting
+- **Wallet Address Display**: Shows connected wallet in truncated format
 
 ### UI/UX Features
 - **Responsive Design**: Mobile-first responsive layout
@@ -130,8 +131,9 @@ describe('Authentication', () => {
 **Social APIs**
 - `POST /api/posts/:id/like` - Like post
 - `DELETE /api/posts/:id/like` - Unlike post
-- `POST /api/users/:id/follow` - Follow user
-- `DELETE /api/users/:id/follow` - Unfollow user
+- `GET /api/posts/:id/likes` - Get post likes
+- `POST /api/posts/:id/comments` - Add comment
+- `GET /api/posts/:id/comments` - Get post comments
 
 **Web3 APIs**
 - `GET /api/eth-price` - Get current ETH price
@@ -154,10 +156,12 @@ curl -X GET http://localhost:5000/api/eth-price
 
 #### MetaMask Integration Testing
 - **Wallet Connection**: Test MetaMask connection process
+- **Wallet-Gated Features**: Test posting requires wallet connection
 - **Balance Display**: Verify ETH balance accuracy
 - **Network Switching**: Test different Ethereum networks
 - **Transaction Handling**: Test error scenarios
 - **Price Fetching**: Verify real-time ETH price updates
+- **Address Display**: Test wallet address truncation and display
 
 #### Test Scenarios
 1. **No MetaMask Installed**
@@ -288,6 +292,27 @@ const testPosts = [
 ];
 ```
 
+## Known Issues for QA Testing
+
+The application contains intentional bugs and edge cases for QA discovery:
+
+### Rate Limiting Issues
+- **ETH Price API**: Frequently hits rate limits (429 errors) - test error handling
+- **Multiple Requests**: Rapid API calls may cause temporary failures
+
+### Database Type Issues  
+- **Search Edge Cases**: Empty search queries may cause database errors
+- **Parameter Validation**: Some endpoints have loose parameter validation
+
+### UI/UX Edge Cases
+- **Mobile Responsiveness**: Some components may have minor mobile layout issues
+- **Loading States**: Race conditions in data loading
+- **Error Boundaries**: Not all error scenarios are perfectly handled
+
+### Web3 Integration Issues
+- **Connection Persistence**: Wallet connection may not persist across sessions
+- **Network Changes**: Balance updates may lag behind network switches
+
 ## Common Issues & Troubleshooting
 
 ### Database Issues
@@ -301,9 +326,11 @@ const testPosts = [
 - **CORS Issues**: Ensure proper domain configuration
 
 ### Web3 Issues
-- **MetaMask Not Detected**: User needs to install MetaMask extension
+- **MetaMask Not Detected**: User needs to install MetaMask extension  
 - **Network Errors**: Check Ethereum network connectivity
 - **Balance Issues**: Verify wallet has ETH for testing
+- **Wallet Connection Required**: Posts cannot be created without wallet connection
+- **Rate Limiting**: ETH price API may return errors due to rate limits
 
 ### File Upload Issues
 - **Upload Failures**: Check file size and type restrictions

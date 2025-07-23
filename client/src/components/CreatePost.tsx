@@ -129,23 +129,23 @@ export function CreatePost() {
   };
 
   return (
-    <Card className="mb-6" data-testid="create-post">
-      <CardContent className="p-6">
+    <Card className="mb-4 lg:mb-6" data-testid="create-post">
+      <CardContent className="p-4 lg:p-6">
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="flex space-x-4">
-            <Avatar className="h-12 w-12">
+          <div className="flex space-x-3 lg:space-x-4">
+            <Avatar className="h-10 w-10 lg:h-12 lg:w-12 flex-shrink-0">
               <AvatarImage src={user?.profileImageUrl || ""} />
               <AvatarFallback>{getInitials(user)}</AvatarFallback>
             </Avatar>
-            <div className="flex-1">
+            <div className="flex-1 min-w-0">
               <Textarea
                 placeholder="What's happening in Web3?"
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
-                className="min-h-[100px] bg-gray-50 dark:bg-gray-800 border-gray-300 dark:border-gray-600 resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="min-h-[80px] lg:min-h-[100px] bg-gray-50 dark:bg-gray-800 border-gray-300 dark:border-gray-600 resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm lg:text-base"
                 data-testid="post-textarea"
               />
-              <div className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+              <div className="text-xs lg:text-sm text-gray-500 dark:text-gray-400 mt-1">
                 {content.length}/500
               </div>
             </div>
@@ -172,18 +172,18 @@ export function CreatePost() {
           )}
 
           {/* Post Actions */}
-          <div className="flex justify-between items-center">
-            <div className="flex space-x-4">
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 sm:gap-0">
+            <div className="flex flex-wrap gap-2 sm:gap-4">
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
                 onClick={() => document.getElementById("image-upload")?.click()}
-                className="flex items-center space-x-2 text-gray-500 hover:text-blue-500"
+                className="flex items-center space-x-2 text-gray-500 hover:text-blue-500 text-xs lg:text-sm px-2 lg:px-3"
                 data-testid="add-image"
               >
                 <Image className="h-4 w-4" />
-                <span>Photo</span>
+                <span className="hidden sm:inline">Photo</span>
               </Button>
               <input
                 id="image-upload"
@@ -199,18 +199,18 @@ export function CreatePost() {
                   size="sm"
                   onClick={connectWallet}
                   disabled={isConnecting}
-                  className="flex items-center space-x-2 text-gray-500 hover:text-purple-500"
+                  className="flex items-center space-x-2 text-gray-500 hover:text-purple-500 text-xs lg:text-sm px-2 lg:px-3"
                   data-testid="connect-wallet"
                 >
                   <Wallet className="h-4 w-4" />
-                  <span>{isConnecting ? "Connecting..." : "Connect Wallet"}</span>
+                  <span className="hidden sm:inline">{isConnecting ? "Connecting..." : "Connect Wallet"}</span>
                 </Button>
               )}
             </div>
             <Button
               type="submit"
               disabled={createPostMutation.isPending || !content.trim() || !isConnected}
-              className="bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+              className="bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 text-sm lg:text-base px-4 lg:px-6 w-full sm:w-auto"
               data-testid="post-button"
             >
               {createPostMutation.isPending ? (
@@ -218,7 +218,7 @@ export function CreatePost() {
               ) : isConnected ? (
                 "Post"
               ) : (
-                "Connect Wallet to Post"
+                <span className="sm:hidden">Connect Wallet</span>
               )}
             </Button>
           </div>

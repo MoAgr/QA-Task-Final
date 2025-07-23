@@ -96,20 +96,20 @@ export default function Search() {
   const isLoading = isLoadingUsers || isLoadingPosts;
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-20 lg:pb-8">
       <Navigation />
       
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-4xl mx-auto px-2 sm:px-4 lg:px-8 py-4 lg:py-8">
         {/* Search Header */}
-        <div className="mb-8">
+        <div className="mb-6 lg:mb-8">
           <form onSubmit={handleSearch} className="relative max-w-2xl">
-            <SearchIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+            <SearchIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4 lg:h-5 lg:w-5" />
             <Input
               type="text"
               placeholder="Search posts, users, or topics..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="pl-10 pr-4 py-3 text-lg bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 rounded-full focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="pl-10 pr-4 py-2 lg:py-3 text-base lg:text-lg bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 rounded-full focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
           </form>
         </div>

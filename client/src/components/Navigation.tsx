@@ -36,25 +36,25 @@ export function Navigation() {
 
   return (
     <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
+      <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8">
+        <div className="flex justify-between items-center h-14 lg:h-16">
           {/* Logo */}
-          <Link href="/" className="flex items-center space-x-2">
-            <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
-              <Wallet className="w-4 h-4 text-white" />
+          <Link href="/" className="flex items-center space-x-2 flex-shrink-0">
+            <div className="w-6 h-6 lg:w-8 lg:h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
+              <Wallet className="w-3 h-3 lg:w-4 lg:h-4 text-white" />
             </div>
-            <span className="text-xl font-bold text-gray-900 dark:text-white">
+            <span className="text-lg lg:text-xl font-bold text-gray-900 dark:text-white hidden sm:block">
               Web3Social
             </span>
           </Link>
 
-          {/* Search Bar */}
-          <div className="flex-1 max-w-lg mx-8">
+          {/* Search Bar - Hidden on small mobile */}
+          <div className="hidden sm:flex flex-1 max-w-lg mx-4 lg:mx-8">
             <SearchBar />
           </div>
 
           {/* Header Actions */}
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-2 lg:space-x-4">
             {/* Theme Toggle */}
             <Button
               variant="ghost"

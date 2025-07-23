@@ -37,11 +37,12 @@ export function Sidebar() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 lg:space-y-6">
       {/* Navigation */}
-      <Card>
-        <CardContent className="p-6">
-          <nav className="space-y-2">
+      <Card className="lg:block">
+        <CardContent className="p-3 lg:p-6">
+          {/* Desktop Navigation */}
+          <nav className="hidden lg:block space-y-2">
             {navigation.map((item) => (
               <Link
                 key={item.name}
@@ -58,11 +59,30 @@ export function Sidebar() {
               </Link>
             ))}
           </nav>
+
+          {/* Mobile Navigation - Horizontal */}
+          <nav className="lg:hidden flex justify-around items-center">
+            {navigation.map((item) => (
+              <Link
+                key={item.name}
+                href={item.href}
+                className={`flex flex-col items-center space-y-1 px-2 py-2 rounded-lg transition-colors ${
+                  isActive(item.href)
+                    ? "text-blue-600 dark:text-blue-400"
+                    : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
+                }`}
+                data-testid={item.testId}
+              >
+                <item.icon className="h-5 w-5" />
+                <span className="text-xs font-medium">{item.name}</span>
+              </Link>
+            ))}
+          </nav>
         </CardContent>
       </Card>
 
-      {/* Wallet Section */}
-      <Card data-testid="wallet-balance">
+      {/* Wallet Section - Hidden on mobile in bottom nav */}
+      <Card data-testid="wallet-balance" className="hidden lg:block">
         <CardContent className="p-6">
           <div className="bg-gradient-to-r from-purple-600 to-blue-600 rounded-lg p-4 text-white">
             <h3 className="font-semibold mb-2">Wallet</h3>

@@ -45,29 +45,34 @@ export default function Home() {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Navigation />
       
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 py-4 lg:py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8">
           
-          {/* Left Sidebar */}
-          <div className="lg:col-span-3">
+          {/* Left Sidebar - Hidden on mobile, shown on desktop */}
+          <div className="hidden lg:block lg:col-span-3">
             <div className="sticky top-24">
               <Sidebar />
             </div>
           </div>
 
-          {/* Main Content */}
-          <div className="lg:col-span-6">
+          {/* Main Content - Full width on mobile, centered on desktop */}
+          <div className="col-span-1 lg:col-span-6">
             <CreatePost />
             <PostFeed />
           </div>
 
-          {/* Right Sidebar - Empty for now */}
-          <div className="lg:col-span-3">
+          {/* Right Sidebar - Hidden for now */}
+          <div className="hidden lg:block lg:col-span-3">
             <div className="sticky top-24">
               {/* Removed suggested users and recent activity as per user request */}
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Mobile Navigation - Fixed bottom bar on mobile */}
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 px-4 py-2">
+        <Sidebar />
       </div>
     </div>
   );

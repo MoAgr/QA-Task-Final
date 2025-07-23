@@ -103,10 +103,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/posts", isAuthenticated, upload.single("image"), async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
+      console.log("Request body:", req.body);
+      console.log("Request file:", req.file);
+      
       const postData = {
-        content: req.body.content,
+        content: req.body.content || "",
         imageUrl: req.file ? `/uploads/${req.file.filename}` : null,
       };
+      
+      console.log("Post data before validation:", postData);
       const validatedData = insertPostSchema.parse(postData);
       const post = await storage.createPost(userId, validatedData);
       res.json(post);

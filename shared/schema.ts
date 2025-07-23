@@ -150,6 +150,9 @@ export const insertPostSchema = createInsertSchema(posts).omit({
   createdAt: true,
   updatedAt: true,
   isDeleted: true,
+}).extend({
+  content: z.string().min(1, "Content is required").max(500, "Content must be less than 500 characters"),
+  imageUrl: z.string().nullable().optional(),
 });
 
 export const updatePostSchema = insertPostSchema.partial();

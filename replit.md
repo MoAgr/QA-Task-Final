@@ -6,6 +6,16 @@ Web3Social is a comprehensive decentralized social media platform built with Rea
 
 ## Recent Changes
 
+### January 23, 2025
+- **Fixed critical post creation bug**: Resolved FormData parsing issue in apiRequest function that was preventing posts from being created
+- **Removed follow system**: Eliminated suggested users section, follow buttons, and all follow-related features as requested
+- **Simplified navigation**: Removed explore, notifications, and messages sections from sidebar navigation
+- **Added wallet-gated posting**: Users must now connect their MetaMask wallet before creating posts
+- **Enhanced wallet section**: Now displays connected wallet address in truncated format (0x1234...5678)
+- **Fixed search navigation**: Search results for posts are now clickable and properly navigate to post detail view
+- **Removed trending section**: Eliminated "Trending in Web3" section from sidebar as requested
+- **Streamlined UI**: Cleaned up CreatePost component to focus on essential functionality with wallet integration
+
 ### January 16, 2025
 - Fixed Express import error in server/routes.ts that was causing application crashes
 - Added backend API endpoint `/api/eth-price` to handle ETH price fetching and resolve CORS issues

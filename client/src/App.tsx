@@ -26,9 +26,6 @@ function Router() {
           <Route path="/profile/:userId" component={Profile} />
           <Route path="/search" component={Search} />
           <Route path="/post/:postId" component={Home} />
-          <Route path="/explore" component={Home} />
-          <Route path="/notifications" component={Home} />
-          <Route path="/messages" component={Home} />
           <Route path="/wallet" component={Home} />
           <Route path="/settings" component={Home} />
         </>

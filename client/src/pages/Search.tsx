@@ -275,11 +275,12 @@ export default function Search() {
                         </h3>
                         <div className="space-y-6">
                           {posts.slice(0, 5).map((post: any) => (
-                            <Post
-                              key={post.id}
-                              post={post}
-                              author={authors[post.userId]}
-                            />
+                            <div key={post.id} className="cursor-pointer" onClick={() => setLocation(`/post/${post.id}`)}>
+                              <Post
+                                post={post}
+                                author={authors[post.userId]}
+                              />
+                            </div>
                           ))}
                         </div>
                         {posts.length > 5 && (
@@ -373,11 +374,12 @@ export default function Search() {
                   </div>
                 ) : posts.length > 0 ? (
                   posts.map((post: any) => (
-                    <Post
-                      key={post.id}
-                      post={post}
-                      author={authors[post.userId]}
-                    />
+                    <div key={post.id} className="cursor-pointer" onClick={() => setLocation(`/post/${post.id}`)}>
+                      <Post
+                        post={post}
+                        author={authors[post.userId]}
+                      />
+                    </div>
                   ))
                 ) : (
                   <div className="text-center py-12">

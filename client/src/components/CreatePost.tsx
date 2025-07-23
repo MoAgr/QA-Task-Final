@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { useWeb3 } from "@/hooks/useWeb3";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -9,10 +10,11 @@ import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { isUnauthorizedError } from "@/lib/authUtils";
-import { Image, X, Gem, BarChart3 } from "lucide-react";
+import { Image, X, Wallet } from "lucide-react";
 
 export function CreatePost() {
   const { user } = useAuth();
+  const { isConnected, connectWallet, isConnecting } = useWeb3();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [content, setContent] = useState("");
@@ -82,6 +84,15 @@ export function CreatePost() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (!isConnected) {
+      toast({
+        title: "Wallet Required",
+        description: "Please connect your wallet to create posts.",
+        variant: "destructive",
+      });
+      return;
+    }
     
     if (!content.trim()) {
       toast({
@@ -181,37 +192,33 @@ export function CreatePost() {
                 onChange={handleImageSelect}
                 className="hidden"
               />
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="flex items-center space-x-2 text-gray-500 hover:text-purple-500"
-                data-testid="add-nft"
-              >
-                <Gem className="h-4 w-4" />
-                <span>NFT</span>
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="flex items-center space-x-2 text-gray-500 hover:text-green-500"
-                data-testid="add-poll"
-              >
-                <BarChart3 className="h-4 w-4" />
-                <span>Poll</span>
-              </Button>
+              {!isConnected && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={connectWallet}
+                  disabled={isConnecting}
+                  className="flex items-center space-x-2 text-gray-500 hover:text-purple-500"
+                  data-testid="connect-wallet"
+                >
+                  <Wallet className="h-4 w-4" />
+                  <span>{isConnecting ? "Connecting..." : "Connect Wallet"}</span>
+                </Button>
+              )}
             </div>
             <Button
               type="submit"
-              disabled={createPostMutation.isPending || !content.trim()}
+              disabled={createPostMutation.isPending || !content.trim() || !isConnected}
               className="bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
               data-testid="post-button"
             >
               {createPostMutation.isPending ? (
                 <LoadingSpinner size="sm" />
-              ) : (
+              ) : isConnected ? (
                 "Post"
+              ) : (
+                "Connect Wallet to Post"
               )}
             </Button>
           </div>

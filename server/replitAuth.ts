@@ -5,10 +5,14 @@ import passport from "passport";
 import session from "express-session";
 import type { Express, RequestHandler } from "express";
 import memoize from "memoizee";
-import connectPg from "connect-pg-simple";
+import MemoryStore from "memorystore";
 import { storage } from "./storage";
 
-if (!process.env.REPLIT_DOMAINS) {
+// Make REPLIT_DOMAINS optional for development  
+const replitDomains = process.env.REPLIT_DOMAINS;
+const isProduction = process.env.NODE_ENV === "production";
+
+if (isProduction && !replitDomains) {
   throw new Error("Environment variable REPLIT_DOMAINS not provided");
 }
 
@@ -24,21 +28,22 @@ const getOidcConfig = memoize(
 
 export function getSession() {
   const sessionTtl = 7 * 24 * 60 * 60 * 1000; // 1 week
-  const pgStore = connectPg(session);
-  const sessionStore = new pgStore({
-    conString: process.env.DATABASE_URL,
-    createTableIfMissing: false,
+  
+  // Use memory store for sessions (no external database required)
+  const MemStore = MemoryStore(session);
+  const sessionStore = new MemStore({
+    checkPeriod: 86400000, // prune expired entries every 24h
     ttl: sessionTtl,
-    tableName: "sessions",
   });
+  
   return session({
-    secret: process.env.SESSION_SECRET!,
+    secret: process.env.SESSION_SECRET || "dev-secret-key-change-in-production",
     store: sessionStore,
     resave: false,
     saveUninitialized: false,
     cookie: {
       httpOnly: true,
-      secure: true,
+      secure: process.env.NODE_ENV === "production",
       maxAge: sessionTtl,
     },
   });
@@ -72,6 +77,47 @@ export async function setupAuth(app: Express) {
   app.use(passport.initialize());
   app.use(passport.session());
 
+  // Skip Replit Auth setup in development mode for easier testing
+  if (!replitDomains) {
+    console.log("Running in development mode without Replit Auth");
+    
+    // Mock authentication for development 
+    app.get("/api/login", (req, res) => {
+      // Mock user session for development
+      (req as any).login({ 
+        claims: { 
+          sub: "dev-user-1",
+          email: "dev@example.com", 
+          first_name: "Dev",
+          last_name: "User",
+          profile_image_url: null
+        } 
+      }, () => {
+        res.redirect("/");
+      });
+    });
+    
+    app.get("/api/logout", (req, res) => {
+      req.logout(() => {
+        res.redirect("/");
+      });
+    });
+
+    // Ensure dev user exists in database
+    await storage.upsertUser({
+      id: "dev-user-1",
+      email: "dev@example.com",
+      firstName: "Dev",
+      lastName: "User",
+      profileImageUrl: null,
+    });
+
+    passport.serializeUser((user: Express.User, cb) => cb(null, user));
+    passport.deserializeUser((user: Express.User, cb) => cb(null, user));
+    
+    return;
+  }
+
   const config = await getOidcConfig();
 
   const verify: VerifyFunction = async (
@@ -84,8 +130,7 @@ export async function setupAuth(app: Express) {
     verified(null, user);
   };
 
-  for (const domain of process.env
-    .REPLIT_DOMAINS!.split(",")) {
+  for (const domain of replitDomains.split(",")) {
     const strategy = new Strategy(
       {
         name: `replitauth:${domain}`,
@@ -129,6 +174,11 @@ export async function setupAuth(app: Express) {
 
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
   const user = req.user as any;
+
+  // In development mode with mock auth, always allow
+  if (!replitDomains && user?.claims?.sub === "dev-user-1") {
+    return next();
+  }
 
   if (!req.isAuthenticated() || !user.expires_at) {
     return res.status(401).json({ message: "Unauthorized" });

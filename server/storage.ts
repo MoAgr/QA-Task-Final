@@ -20,7 +20,7 @@ import {
   type UpdateUserData,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, asc, and, or, ilike, count, sql } from "drizzle-orm";
+import { eq, desc, asc, and, or, like, count, sql } from "drizzle-orm";
 
 export interface IStorage {
   // User operations (mandatory for Replit Auth)
@@ -65,14 +65,19 @@ export class DatabaseStorage implements IStorage {
   }
 
   async upsertUser(userData: UpsertUser): Promise<User> {
+    // SQLite doesn't have native upsert, so we'll use INSERT OR REPLACE
     const [user] = await db
       .insert(users)
-      .values(userData)
+      .values({
+        ...userData,
+        createdAt: userData.createdAt || Date.now(),
+        updatedAt: Date.now(),
+      })
       .onConflictDoUpdate({
         target: users.id,
         set: {
           ...userData,
-          updatedAt: new Date(),
+          updatedAt: Date.now(),
         },
       })
       .returning();
@@ -82,7 +87,7 @@ export class DatabaseStorage implements IStorage {
   async updateUser(id: string, data: UpdateUserData): Promise<User> {
     const [user] = await db
       .update(users)
-      .set({ ...data, updatedAt: new Date() })
+      .set({ ...data, updatedAt: Date.now() })
       .where(eq(users.id, id))
       .returning();
     return user;
@@ -94,9 +99,9 @@ export class DatabaseStorage implements IStorage {
       .from(users)
       .where(
         or(
-          ilike(users.firstName, `%${query}%`),
-          ilike(users.lastName, `%${query}%`),
-          ilike(users.email, `%${query}%`)
+          like(users.firstName, `%${query}%`),
+          like(users.lastName, `%${query}%`),
+          like(users.email, `%${query}%`)
         )
       )
       .limit(20);
@@ -106,7 +111,12 @@ export class DatabaseStorage implements IStorage {
   async createPost(userId: string, data: InsertPostData): Promise<Post> {
     const [post] = await db
       .insert(posts)
-      .values({ ...data, userId })
+      .values({ 
+        ...data, 
+        userId,
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+      })
       .returning();
     return post;
   }
@@ -122,7 +132,7 @@ export class DatabaseStorage implements IStorage {
   async updatePost(id: number, userId: string, data: UpdatePostData): Promise<Post> {
     const [post] = await db
       .update(posts)
-      .set({ ...data, updatedAt: new Date() })
+      .set({ ...data, updatedAt: Date.now() })
       .where(and(eq(posts.id, id), eq(posts.userId, userId), eq(posts.isDeleted, false)))
       .returning();
     return post;
@@ -161,7 +171,7 @@ export class DatabaseStorage implements IStorage {
       .from(posts)
       .where(
         and(
-          ilike(posts.content, `%${query}%`),
+          like(posts.content, `%${query}%`),
           eq(posts.isDeleted, false)
         )
       )
@@ -174,7 +184,11 @@ export class DatabaseStorage implements IStorage {
   async likePost(userId: string, postId: number): Promise<Like> {
     const [like] = await db
       .insert(likes)
-      .values({ userId, postId })
+      .values({ 
+        userId, 
+        postId,
+        createdAt: Date.now(),
+      })
       .returning();
     return like;
   }
@@ -204,7 +218,11 @@ export class DatabaseStorage implements IStorage {
   async followUser(followerId: string, followingId: string): Promise<Follow> {
     const [follow] = await db
       .insert(follows)
-      .values({ followerId, followingId })
+      .values({ 
+        followerId, 
+        followingId,
+        createdAt: Date.now(),
+      })
       .returning();
     return follow;
   }
@@ -263,7 +281,11 @@ export class DatabaseStorage implements IStorage {
   async createComment(userId: string, data: InsertCommentData): Promise<Comment> {
     const [comment] = await db
       .insert(comments)
-      .values({ ...data, userId })
+      .values({ 
+        ...data, 
+        userId,
+        createdAt: Date.now(),
+      })
       .returning();
     return comment;
   }

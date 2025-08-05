@@ -1,77 +1,73 @@
 import {
-  pgTable,
+  sqliteTable,
   text,
-  varchar,
-  timestamp,
-  jsonb,
-  index,
-  serial,
-  boolean,
   integer,
-} from "drizzle-orm/pg-core";
+  blob,
+  index,
+} from "drizzle-orm/sqlite-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { relations } from "drizzle-orm";
 
-// Session storage table for Replit Auth
-export const sessions = pgTable(
+// Session storage table for Express sessions
+export const sessions = sqliteTable(
   "sessions",
   {
-    sid: varchar("sid").primaryKey(),
-    sess: jsonb("sess").notNull(),
-    expire: timestamp("expire").notNull(),
+    sid: text("sid").primaryKey(),
+    sess: text("sess").notNull(), // Store JSON as text
+    expire: integer("expire").notNull(), // Store as Unix timestamp
   },
   (table) => [index("IDX_session_expire").on(table.expire)],
 );
 
 // User storage table for Replit Auth
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().notNull(),
-  email: varchar("email").unique(),
-  firstName: varchar("first_name"),
-  lastName: varchar("last_name"),
-  profileImageUrl: varchar("profile_image_url"),
+export const users = sqliteTable("users", {
+  id: text("id").primaryKey().notNull(),
+  email: text("email").unique(),
+  firstName: text("first_name"),
+  lastName: text("last_name"),
+  profileImageUrl: text("profile_image_url"),
   bio: text("bio"),
-  walletAddress: varchar("wallet_address"),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
+  walletAddress: text("wallet_address"),
+  createdAt: integer("created_at").$default(() => Date.now()),
+  updatedAt: integer("updated_at").$default(() => Date.now()),
 });
 
 // Posts table
-export const posts = pgTable("posts", {
-  id: serial("id").primaryKey(),
-  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+export const posts = sqliteTable("posts", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   content: text("content").notNull(),
-  imageUrl: varchar("image_url"),
-  isDeleted: boolean("is_deleted").default(false),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
+  imageUrl: text("image_url"),
+  isDeleted: integer("is_deleted", { mode: "boolean" }).default(false),
+  createdAt: integer("created_at").$default(() => Date.now()),
+  updatedAt: integer("updated_at").$default(() => Date.now()),
 });
 
 // Likes table
-export const likes = pgTable("likes", {
-  id: serial("id").primaryKey(),
-  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+export const likes = sqliteTable("likes", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   postId: integer("post_id").notNull().references(() => posts.id, { onDelete: "cascade" }),
-  createdAt: timestamp("created_at").defaultNow(),
+  createdAt: integer("created_at").$default(() => Date.now()),
 });
 
 // Follows table
-export const follows = pgTable("follows", {
-  id: serial("id").primaryKey(),
-  followerId: varchar("follower_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-  followingId: varchar("following_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-  createdAt: timestamp("created_at").defaultNow(),
+export const follows = sqliteTable("follows", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  followerId: text("follower_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  followingId: text("following_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  createdAt: integer("created_at").$default(() => Date.now()),
 });
 
 // Comments table
-export const comments = pgTable("comments", {
-  id: serial("id").primaryKey(),
-  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+export const comments = sqliteTable("comments", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   postId: integer("post_id").notNull().references(() => posts.id, { onDelete: "cascade" }),
   content: text("content").notNull(),
-  isDeleted: boolean("is_deleted").default(false),
-  createdAt: timestamp("created_at").defaultNow(),
+  isDeleted: integer("is_deleted", { mode: "boolean" }).default(false),
+  createdAt: integer("created_at").$default(() => Date.now()),
 });
 
 // Define relations

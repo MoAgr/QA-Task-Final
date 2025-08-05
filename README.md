@@ -387,24 +387,7 @@ const testPosts = [
 
 ## Known Issues for QA Testing
 
-The application contains intentional bugs and edge cases for QA discovery:
-
-### Rate Limiting Issues
-- **ETH Price API**: Frequently hits rate limits (429 errors) - test error handling
-- **Multiple Requests**: Rapid API calls may cause temporary failures
-
-### Database Type Issues  
-- **Search Edge Cases**: Empty search queries may cause database errors
-- **Parameter Validation**: Some endpoints have loose parameter validation
-
-### UI/UX Edge Cases
-- **Mobile Responsiveness**: Some components may have minor mobile layout issues
-- **Loading States**: Race conditions in data loading
-- **Error Boundaries**: Not all error scenarios are perfectly handled
-
-### Web3 Integration Issues
-- **Connection Persistence**: Wallet connection may not persist across sessions
-- **Network Changes**: Balance updates may lag behind network switches
+The application contains intentional bugs and edge cases for QA discovery.
 
 ## Common Issues & Troubleshooting
 

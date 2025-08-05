@@ -16,6 +16,31 @@ npm run dev
 - ✅ Pre-loaded with test data
 - ✅ Automatic authentication in development
 
+### 🪟 Windows Installation Notes
+
+If you encounter errors during `npm install` on Windows, try one of these solutions:
+
+**Option 1: Use Node.js LTS** (Recommended)
+```bash
+# Make sure you're using Node.js LTS (18.x or 20.x)
+node --version  # Should show v18.x.x or v20.x.x
+npm install
+```
+
+**Option 2: Use npm with legacy peer deps**
+```bash
+npm install --legacy-peer-deps
+```
+
+**Option 3: Clear cache and retry**
+```bash
+npm cache clean --force
+rm -rf node_modules package-lock.json
+npm install
+```
+
+The project uses the latest version of `better-sqlite3` (v12.2.0) which has improved Windows compatibility and prebuilt binaries for most Node.js versions.
+
 ## Overview
 
 Web3Social is a comprehensive decentralized social media platform built with React and Express, featuring real Web3 integration through MetaMask. This application is specifically designed for QA testing and evaluation of various testing skills including automated testing, API testing, Web3/blockchain integration testing, and frontend testing.
@@ -382,6 +407,25 @@ The application contains intentional bugs and edge cases for QA discovery:
 - **Network Changes**: Balance updates may lag behind network switches
 
 ## Common Issues & Troubleshooting
+
+### Windows Installation Issues
+
+If you encounter compilation errors during `npm install` on Windows (particularly with `better-sqlite3`), try these solutions:
+
+**Error: "Could not find any Visual Studio installation"**
+- Solution 1: Use Node.js LTS version (18.x or 20.x) which has precompiled binaries
+- Solution 2: Install with `npm install --legacy-peer-deps`
+- Solution 3: Clear npm cache with `npm cache clean --force` and retry
+
+**Error: "No prebuilt binaries found"**
+- The project now uses `better-sqlite3` v12.2.0 with improved Windows support
+- Try updating Node.js to the latest LTS version
+- Run `npm config set prefer-binary true` before installation
+
+**General Windows Tips:**
+- Use PowerShell or Command Prompt as Administrator if needed
+- Ensure you have the latest npm version: `npm install -g npm@latest`
+- The `.npmrc` file in the project root configures npm for better Windows compatibility
 
 ### Database Issues
 - **No Setup Issues**: In-memory SQLite eliminates connection problems
